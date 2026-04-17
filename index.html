@@ -634,7 +634,7 @@
         <span class="choice-emoji">🥩</span>
         <div class="choice-info">
           <strong>Mixto</strong>
-          <span>Combinación de vacuno y cerdo.</span>
+          <span>Combinación de vacuno y cerdo. Disponible desde 20 personas.</span>
         </div>
         <div class="choice-check"></div>
       </div>
@@ -1103,7 +1103,13 @@ function updateSalsasDisplay(){
 // ── S3 Tipo ────────────────────────────────
 function buildTipo(){
   const mixto = document.querySelector('.d-mixto');
-  if(mixto) mixto.style.display = 'flex';
+  if(mixto) mixto.style.display = state.personas >= 20 ? 'flex' : 'none';
+  // Si tenía mixto seleccionado y ahora no aplica, limpiar selección
+  if(state.personas < 20 && state.tipo === 'mixto'){
+    state.tipo = '';
+    document.querySelectorAll('#tipo-choices .choice-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById('btn-s3').disabled = true;
+  }
 }
 function selectTipo(el){
   document.querySelectorAll('#tipo-choices .choice-card').forEach(c=>c.classList.remove('selected'));
@@ -1410,8 +1416,14 @@ function calcularYMostrar(){
   wa+=`${linea}\n\n`;
   wa+=`🚚 *ENTREGA*\nFecha: ${fechaTxt}\nHorario: ${horaTxt}\n`;
   if(state.entrega==='retiro') wa+=`Modalidad: Retira por local\n(El cliente retira con su propia bandeja de horno)\n`;
-  if(costoEnvio>0) wa+=`Modalidad: ${envioTxt}\nDirección: ${state.direccion}\n`;
-  if(costoMozo>0) wa+=`Modalidad: ${mozoTxt}\nDirección: ${state.direccion}\n`;
+  if(costoEnvio>0){
+    wa+=`Modalidad: ${envioTxt}\nDirección: ${state.direccion}\n`;
+    if(state.dirLat) wa+=`📍 Maps: https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(state.direccion)}\n`;
+  }
+  if(costoMozo>0){
+    wa+=`Modalidad: ${mozoTxt}\nDirección: ${state.direccion}\n`;
+    if(state.dirLat) wa+=`📍 Maps: https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(state.direccion)}\n`;
+  }
   wa+=`${linea}\n\n`;
   wa+=`💰 *RESUMEN DE CUENTA*\nTotal: $${TOTAL.toLocaleString('es-AR')}\nSeña: $____________\nSALDO A PAGAR: $____________\n${linea}\n\n`;
   if(state.obs) wa+=`📝 *OBSERVACIONES:*\n${state.obs}\n\n`;
