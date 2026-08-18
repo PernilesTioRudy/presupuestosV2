@@ -311,7 +311,7 @@
     margin-bottom: 12px;
   }
 
-  /* Empanadas / shots number rows */
+  /* Empanadas number rows */
   .num-rows { display: flex; flex-direction: column; gap: 10px; }
   .num-row {
     display: flex;
@@ -789,15 +789,6 @@
         <div class="choice-check square"></div>
       </div>
 
-      <div class="choice-card multi" data-val="shots" onclick="toggleOpcional(this)">
-        <span class="choice-emoji">🍮</span>
-        <div class="choice-info">
-          <strong>Shots Dulces</strong>
-          <span>$2.000 c/u · Chocotorta, Tiramisú, Frutos Rojos.</span>
-        </div>
-        <div class="choice-check square"></div>
-      </div>
-
     </div>
 
     <!-- Pan Sin TACC detail -->
@@ -884,37 +875,6 @@
             <button class="counter-btn" onclick="cambiarNum('tabla-grande',-1)">−</button>
             <span class="counter-val" id="num-tabla-grande">0</span>
             <button class="counter-btn plus" onclick="cambiarNum('tabla-grande',1)">+</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Shots detail -->
-    <div class="opcional-section" id="sec-shots">
-      <h4>🍮 Shots Dulces</h4>
-      <div class="num-rows">
-        <div class="num-row">
-          <div class="num-row-left"><strong>🍫 Chocotorta</strong><span>$2.000 c/u</span></div>
-          <div class="counter">
-            <button class="counter-btn" onclick="cambiarNum('shot-choco',-1)">−</button>
-            <span class="counter-val" id="num-shot-choco">0</span>
-            <button class="counter-btn plus" onclick="cambiarNum('shot-choco',1)">+</button>
-          </div>
-        </div>
-        <div class="num-row">
-          <div class="num-row-left"><strong>☕ Tiramisú</strong><span>$2.000 c/u</span></div>
-          <div class="counter">
-            <button class="counter-btn" onclick="cambiarNum('shot-tiramisu',-1)">−</button>
-            <span class="counter-val" id="num-shot-tiramisu">0</span>
-            <button class="counter-btn plus" onclick="cambiarNum('shot-tiramisu',1)">+</button>
-          </div>
-        </div>
-        <div class="num-row">
-          <div class="num-row-left"><strong>🍓 Frutos Rojos</strong><span>$2.000 c/u</span></div>
-          <div class="counter">
-            <button class="counter-btn" onclick="cambiarNum('shot-frutas',-1)">−</button>
-            <span class="counter-val" id="num-shot-frutas">0</span>
-            <button class="counter-btn plus" onclick="cambiarNum('shot-frutas',1)">+</button>
           </div>
         </div>
       </div>
@@ -1011,8 +971,7 @@ const state = {
   nums: {
     'pan-sin-tacc':0,
     'emp-carne':0,'emp-jq':0,'emp-choclo':0,'emp-verdura':0,
-    'tabla-chica':0,'tabla-mediana':0,'tabla-grande':0,
-    'shot-choco':0,'shot-tiramisu':0,'shot-frutas':0
+    'tabla-chica':0,'tabla-mediana':0,'tabla-grande':0
   },
   obsOpcion:'', obs:''
 };
@@ -1242,7 +1201,7 @@ function toggleOpcional(el){
   el.classList.toggle('selected');
   if(el.classList.contains('selected')) state.opcionales.add(val);
   else state.opcionales.delete(val);
-  ['pan-sin-tacc','empanadas','tablas','shots'].forEach(k=>{
+  ['pan-sin-tacc','empanadas','tablas'].forEach(k=>{
     document.getElementById('sec-'+k).classList.toggle('show', state.opcionales.has(k));
   });
 }
@@ -1300,13 +1259,10 @@ function calcularYMostrar(){
   const totalTablaC     = n['tabla-chica']*60000;
   const totalTablaM     = n['tabla-mediana']*120000;
   const totalTablaG     = n['tabla-grande']*180000;
-  const totalShotCh     = n['shot-choco']*2000;
-  const totalShotTi     = n['shot-tiramisu']*2000;
-  const totalShotFr     = n['shot-frutas']*2000;
 
   const TOTAL = totalPernil+costoEnvio+costoMozo+
     totalPanSinTacc+totalEmpCarne+totalEmpJQ+totalEmpChoclo+totalEmpVerd+
-    totalTablaC+totalTablaM+totalTablaG+totalShotCh+totalShotTi+totalShotFr;
+    totalTablaC+totalTablaM+totalTablaG;
 
   // Formatear fecha
   const fObj = new Date(state.fecha);
@@ -1359,14 +1315,6 @@ function calcularYMostrar(){
   }
   if(n['pan-sin-tacc']>0)
     html+=`<div class="resumen-row"><span class="rk">Pan Sin TACC ⚠️</span><span class="rv">${n['pan-sin-tacc']} docena(s) – ${$(totalPanSinTacc)}</span></div>`;
-  if(totalShotCh+totalShotTi+totalShotFr>0){
-    html+=`<div class="resumen-row"><span class="rk">Shots Dulces</span><span class="rv">`;
-    const sh=[];
-    if(n['shot-choco']>0)    sh.push(`Chocotorta x${n['shot-choco']}`);
-    if(n['shot-tiramisu']>0) sh.push(`Tiramisú x${n['shot-tiramisu']}`);
-    if(n['shot-frutas']>0)   sh.push(`Frutos Rojos x${n['shot-frutas']}`);
-    html+=sh.join(', ')+`</span></div>`;
-  }
 
   html+=`</div></div>
   <div class="resumen-card">
@@ -1411,8 +1359,6 @@ function calcularYMostrar(){
   const tabArr=[['Chica',n['tabla-chica']],['Mediana',n['tabla-mediana']],['Grande',n['tabla-grande']]].filter(([,v])=>v>0);
   if(tabArr.length){ wa+=`• Tablas de fiambre:\n`; tabArr.forEach(([k,v])=>{ wa+=`  ✓ ${k}: ${v} unid.\n`; }); }
   if(n['pan-sin-tacc']>0){ wa+=`• Pan Sin TACC: ${n['pan-sin-tacc']} docena(s) - ${n['pan-sin-tacc']*12} unidades\n  ⚠️ *Sujeto a disponibilidad*\n`; }
-  const shArr=[['Chocotorta',n['shot-choco']],['Tiramisú',n['shot-tiramisu']],['Frutos Rojos',n['shot-frutas']]].filter(([,v])=>v>0);
-  if(shArr.length){ wa+=`• Shots Dulces 🍮:\n`; shArr.forEach(([k,v])=>{ wa+=`  ✓ ${k}: ${v} unid.\n`; }); }
   wa+=`${linea}\n\n`;
   wa+=`🚚 *ENTREGA*\nFecha: ${fechaTxt}\nHorario: ${horaTxt}\n`;
   if(state.entrega==='retiro') wa+=`Modalidad: Retira por local\n(El cliente retira con su propia bandeja de horno)\n`;
